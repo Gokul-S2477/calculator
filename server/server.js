@@ -53,6 +53,28 @@ app.delete('/api/history', (req, res) => {
   res.json({ message: 'History cleared.' });
 });
 
+// GET / — root health check (stops browser 404 on root URL)
+app.get('/', (req, res) => {
+  res.json({
+    name: 'CalcPro API',
+    status: 'running',
+    version: '1.0.0',
+    endpoints: [
+      'POST /api/calculate',
+      'GET  /api/history',
+      'DELETE /api/history',
+    ],
+  });
+});
+
+// Suppress browser's automatic /favicon.ico request
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
+// 404 catch-all for any unknown routes
+app.use((req, res) => {
+  res.status(404).json({ error: `Route ${req.method} ${req.path} not found.` });
+});
+
 app.listen(PORT, () => {
   console.log(`✅ Calculator API running at http://localhost:${PORT}`);
 });
