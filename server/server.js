@@ -11,8 +11,9 @@ app.use(express.json());
 // In-memory calculation history (last 50 entries)
 let history = [];
 
-// POST /api/calculate
-app.post('/api/calculate', (req, res) => {
+// ── Reusable handlers ────────────────────────────────────────────────────────
+
+function handleCalculate(req, res) {
   const { expression } = req.body;
 
   if (!expression || typeof expression !== 'string') {
@@ -40,37 +41,46 @@ app.post('/api/calculate', (req, res) => {
   } catch (err) {
     return res.status(400).json({ error: 'Math Error: ' + err.message });
   }
-});
+}
 
-// GET /api/history
-app.get('/api/history', (req, res) => {
+function handleGetHistory(req, res) {
   res.json({ history });
-});
+}
 
-// DELETE /api/history  — clear all history
-app.delete('/api/history', (req, res) => {
+function handleDeleteHistory(req, res) {
   history = [];
   res.json({ message: 'History cleared.' });
-});
+}
 
-// GET / — root health check (stops browser 404 on root URL)
+// ── Routes — respond to BOTH /api/... and /... so any VITE_API_URL works ────
+
+app.post('/api/calculate', handleCalculate);
+app.post('/calculate',     handleCalculate);
+
+app.get('/api/history',    handleGetHistory);
+app.get('/history',        handleGetHistory);
+
+app.delete('/api/history', handleDeleteHistory);
+app.delete('/history',     handleDeleteHistory);
+
+// ── Root health check ────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.json({
     name: 'CalcPro API',
     status: 'running',
     version: '1.0.0',
     endpoints: [
-      'POST /api/calculate',
-      'GET  /api/history',
-      'DELETE /api/history',
+      'POST   /api/calculate  (or /calculate)',
+      'GET    /api/history    (or /history)',
+      'DELETE /api/history    (or /history)',
     ],
   });
 });
 
-// Suppress browser's automatic /favicon.ico request
+// ── Suppress browser favicon request ─────────────────────────────────────────
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-// 404 catch-all for any unknown routes
+// ── 404 catch-all ─────────────────────────────────────────────────────────────
 app.use((req, res) => {
   res.status(404).json({ error: `Route ${req.method} ${req.path} not found.` });
 });
