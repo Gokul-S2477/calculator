@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Calculator from './components/Calculator';
 import History from './components/History';
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export default function App() {
   const [expression, setExpression] = useState('');
